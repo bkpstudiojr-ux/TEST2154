@@ -15,6 +15,43 @@ const overlays = {
     tracking: document.getElementById('modal-tracking')
 };
 
+// Immediate Theme Setup
+(function setupTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    const isDark = savedTheme === 'dark';
+    if (isDark) {
+        document.documentElement.classList.add('dark');
+    }
+
+    // Theme toggle needs to work even before init() finishes
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggleBtn = document.getElementById('theme-toggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const nowDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', nowDark ? 'dark' : 'light');
+                updateThemeUI(nowDark);
+            });
+            // Sync UI state on load
+            updateThemeUI(isDark);
+        }
+    });
+})();
+
+function updateThemeUI(isDark) {
+    const icon = document.getElementById('theme-icon');
+    const textEl = document.getElementById('theme-toggle');
+    if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+    if (textEl) {
+        // Safe way to update text without losing the icon span
+        const textNode = Array.from(textEl.childNodes).find(n => n.nodeType === 3 && n.textContent.trim() !== '');
+        if (textNode) {
+            textNode.textContent = isDark ? ' โหมดสว่าง (Light Mode)' : ' โหมดมืด (Dark Mode)';
+        }
+    }
+}
+
 // Initial Render
 async function init() {
     // 1. Check Session
@@ -87,25 +124,40 @@ function setupEventListeners() {
     }
 
     // Create Shipment Form
-    document.getElementById('shipment-form').addEventListener('submit', handleCreateShipment);
+    const shipmentForm = document.getElementById('shipment-form');
+    if (shipmentForm) {
+        shipmentForm.addEventListener('submit', handleCreateShipment);
+    }
 
     // Filter Status
-    document.getElementById('filter-status').addEventListener('change', () => {
-        renderShipmentList();
-    });
+    const filterStatus = document.getElementById('filter-status');
+    if (filterStatus) {
+        filterStatus.addEventListener('change', () => {
+            renderShipmentList();
+        });
+    }
 
     // Search
-    document.getElementById('search-input').addEventListener('input', () => {
-        renderShipmentList();
-    });
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            renderShipmentList();
+        });
+    }
 
     // Simulation
-    document.getElementById('simulate-btn').addEventListener('click', toggleSimulation);
+    const simulateBtn = document.getElementById('simulate-btn');
+    if (simulateBtn) {
+        simulateBtn.addEventListener('click', toggleSimulation);
+    }
 
     // Reset
-    document.getElementById('reset-data-btn').addEventListener('click', () => {
-        store.reset();
-    });
+    const resetBtn = document.getElementById('reset-data-btn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            store.reset();
+        });
+    }
 
     // Clear Filters
     const clearFiltersBtn = document.getElementById('btn-clear-filters');
@@ -119,9 +171,12 @@ function setupEventListeners() {
     }
 
     // Filter Carrier
-    document.getElementById('filter-carrier').addEventListener('change', () => {
-        renderShipmentList();
-    });
+    const filterCarrier = document.getElementById('filter-carrier');
+    if (filterCarrier) {
+        filterCarrier.addEventListener('change', () => {
+            renderShipmentList();
+        });
+    }
 
     // Dashboard Interactivity
     document.querySelectorAll('.stat-card.clickable').forEach(card => {
@@ -138,6 +193,8 @@ function setupEventListeners() {
             }
         });
     });
+
+    // Theme Toggle removed from here (now in immediate setup)
 
     // New Shipment Button (in List View)
     const newShipmentBtn = document.getElementById('btn-new-shipment');
@@ -465,6 +522,8 @@ async function runSimulationStep() {
         }
     }
 }
+
+// Theme Logic removed from here (now in immediate setup)
 
 // Start
 init();
