@@ -68,28 +68,28 @@
             <!-- Dashboard View -->
             <div id="view-dashboard" class="view-section">
                 <div class="stats-grid">
-                    <div class="card stat-card">
+                    <div class="card stat-card clickable" data-filter="PENDING">
                         <div class="stat-info">
                             <h3>รอแพ็คของ</h3>
                             <div class="value" id="stat-pending">0</div>
                         </div>
                         <div class="stat-icon icon-yellow">📦</div>
                     </div>
-                    <div class="card stat-card">
+                    <div class="card stat-card clickable" data-filter="READY_TO_SHIP">
                         <div class="stat-info">
                             <h3>รอขนส่งเข้ารับ</h3>
                             <div class="value" id="stat-ready">0</div>
                         </div>
                         <div class="stat-icon icon-blue">🚚</div>
                     </div>
-                    <div class="card stat-card">
+                    <div class="card stat-card clickable" data-filter="SHIPPED">
                         <div class="stat-info">
                             <h3>ส่งแล้ววันนี้</h3>
                             <div class="value" id="stat-shipped">0</div>
                         </div>
                         <div class="stat-icon icon-purple">🚀</div>
                     </div>
-                    <div class="card stat-card">
+                    <div class="card stat-card clickable" data-filter="DELIVERED">
                         <div class="stat-info">
                             <h3>ส่งสำเร็จทั้งหมด</h3>
                             <div class="value" id="stat-delivered">0</div>
@@ -136,18 +136,23 @@
                                 placeholder="ค้นหาเลขพัสดุ, ชื่อลูกค้า, เบอร์โทร...">
                             <select id="filter-status" class="form-control" style="width: auto;">
                                 <option value="ALL">สถานะทั้งหมด</option>
-                                <option value="PENDING">รอเตรียม (Pending)</option>
-                                <option value="SHIPPED">ส่งแล้ว (Shipped)</option>
-                                <option value="DELIVERED">ถึงปลายทาง (Delivered)</option>
+                                <option value="PENDING">1. รอเตรียม (Pending)</option>
+                                <option value="PREPARING">2. กำลังแพ็ค (Preparing)</option>
+                                <option value="READY_TO_SHIP">3. รอเข้ารับ (Ready)</option>
+                                <option value="SHIPPED">4. ส่งแล้ว (Shipped)</option>
+                                <option value="IN_TRANSIT">5. ระหว่างขนส่ง (In Transit)</option>
+                                <option value="DELIVERED">6. ถึงปลายทาง (Delivered)</option>
                                 <option value="RETURNED">ตีกลับ (Returned)</option>
+                                <option value="CANCELLED">ยกเลิก (Cancelled)</option>
                             </select>
                             <select id="filter-carrier" class="form-control" style="width: auto;">
                                 <option value="ALL">ขนส่งทั้งหมด</option>
-                                <option value="FLASH">Flash</option>
-                                <option value="KERRY">Kerry</option>
-                                <option value="THAI_POST">EMS</option>
-                                <option value="JMT">J&T</option>
+                                <option value="FLASH">Flash Express</option>
+                                <option value="KERRY">Kerry Express</option>
+                                <option value="THAI_POST">ไปรษณีย์ไทย (EMS)</option>
+                                <option value="JMT">J&T Express</option>
                             </select>
+                            <button id="btn-clear-filters" class="btn btn-secondary" title="ล้างการกรอง">🔄</button>
                         </div>
                         <button class="btn btn-primary" id="btn-new-shipment">
                             <span>+</span> สร้างรายการใหม่

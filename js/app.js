@@ -107,6 +107,38 @@ function setupEventListeners() {
         store.reset();
     });
 
+    // Clear Filters
+    const clearFiltersBtn = document.getElementById('btn-clear-filters');
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', () => {
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-carrier').value = 'ALL';
+            document.getElementById('search-input').value = '';
+            renderShipmentList();
+        });
+    }
+
+    // Filter Carrier
+    document.getElementById('filter-carrier').addEventListener('change', () => {
+        renderShipmentList();
+    });
+
+    // Dashboard Interactivity
+    document.querySelectorAll('.stat-card.clickable').forEach(card => {
+        card.addEventListener('click', () => {
+            const filterValue = card.dataset.filter;
+            if (filterValue) {
+                navigateTo('shipments');
+                document.getElementById('filter-status').value = filterValue;
+                renderShipmentList();
+
+                // Update Sidebar Nav
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelector('.nav-link[data-page="shipments"]').classList.add('active');
+            }
+        });
+    });
+
     // New Shipment Button (in List View)
     const newShipmentBtn = document.getElementById('btn-new-shipment');
     if (newShipmentBtn) {
@@ -219,17 +251,30 @@ function renderShipmentList() {
 
     // Filter
     const statusFilter = document.getElementById('filter-status').value;
+    const carrierFilter = document.getElementById('filter-carrier').value;
     const search = document.getElementById('search-input').value.toLowerCase();
 
     if (statusFilter !== 'ALL') {
-        shipments = shipments.filter(s => s.status === statusFilter);
+        if (statusFilter === 'PENDING') {
+            // Include both PENDING and PREPARING for the "Pending" bucket if needed, 
+            // but the UI now has explicit PREPARING. Let's keep it strict or broad based on context.
+            // User said "all statuses", so we follow strict value.
+            shipments = shipments.filter(s => s.status === statusFilter);
+        } else {
+            shipments = shipments.filter(s => s.status === statusFilter);
+        }
+    }
+
+    if (carrierFilter !== 'ALL') {
+        shipments = shipments.filter(s => s.carrier === carrierFilter);
     }
 
     if (search) {
         shipments = shipments.filter(s =>
             (s.tracking_number && s.tracking_number.toLowerCase().includes(search)) ||
             (s.customer.name && s.customer.name.toLowerCase().includes(search)) ||
-            (s.customer.phone && s.customer.phone.includes(search))
+            (s.customer.phone && s.customer.phone.includes(search)) ||
+            (s.order_id && s.order_id.toLowerCase().includes(search))
         );
     }
 

@@ -154,6 +154,14 @@ body {
     justify-content: space-between;
 }
 
+.stat-card.clickable {
+    cursor: pointer;
+}
+
+.stat-card.clickable:active {
+    transform: scale(0.98);
+}
+
 .stat-info h3 {
     font-size: 0.9rem;
     color: var(--text-secondary);
