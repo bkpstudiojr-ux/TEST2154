@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการขนส่งสินค้า (Shipping System)</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-select {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <span>📦</span> SmartShip
+            </div>
+
+            <nav>
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <span>📊</span> ภาพรวมระบบ (Dashboard)
+                </a>
+                <a href="#" class="nav-link" data-page="shipments">
+                    <span>🚚</span> รายการจัดส่งทั้งหมด
+                </a>
+                <a href="#" class="nav-link" data-page="create-shipment">
+                    <span>➕</span> สร้างรายการส่งใหม่
+                </a>
+                <div
+                    style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem; color: #94a3b8; font-size: 0.85rem; font-weight: 500;">
+                    เครื่องมือระบบ
+                </div>
+                <a href="#" class="nav-link" id="simulate-btn">
+                    <span>⏱️</span> จำลองสถานะอัตโนมัติ
+                </a>
+                <a href="#" class="nav-link" id="reset-data-btn">
+                    <span>🔄</span> ล้างข้อมูลใหม่ (Reset)
+                </a>
+                <a href="#" class="nav-link" id="logout-btn" style="color: #ef4444;">
+                    <span>🚪</span> ออกจากระบบ
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 class="page-title" id="page-title">ภาพรวมระบบ</h1>
+                    <p class="text-secondary" style="margin-top: 0.5rem;" id="welcome-msg">ยินดีต้อนรับกลับ, ผู้ดูแลระบบ
+                    </p>
+                </div>
+                <div class="user-profile flex items-center gap-3">
+                    <span id="user-email-display" class="text-sm text-secondary">...</span>
+                    <span id="user-role-display" class="badge bg-blue-100 text-blue-800">User</span>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="view-section">
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>รอแพ็คของ</h3>
+                            <div class="value" id="stat-pending">0</div>
+                        </div>
+                        <div class="stat-icon icon-yellow">📦</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>รอขนส่งเข้ารับ</h3>
+                            <div class="value" id="stat-ready">0</div>
+                        </div>
+                        <div class="stat-icon icon-blue">🚚</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>ส่งแล้ววันนี้</h3>
+                            <div class="value" id="stat-shipped">0</div>
+                        </div>
+                        <div class="stat-icon icon-purple">🚀</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>ส่งสำเร็จทั้งหมด</h3>
+                            <div class="value" id="stat-delivered">0</div>
+                        </div>
+                        <div class="stat-icon icon-green">✅</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>ต้นทุนค่าส่งรวม</h3>
+                            <div class="value" id="stat-cost">฿0</div>
+                        </div>
+                        <div class="stat-icon icon-purple">💰</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="header" style="margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 1.25rem; font-weight: 600;">ประวัติการทำงานล่าสุด</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>เวลา</th>
+                                    <th>รายละเอียด</th>
+                                    <th>การกระทำ</th>
+                                    <th>ผู้ทำรายการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-list">
+                                <!-- Activity Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipments List View -->
+            <div id="view-shipments" class="view-section hidden">
+                <div class="card mb-4">
+                    <div class="flex justify-between items-center gap-4">
+                        <div class="flex gap-2" style="flex: 1;">
+                            <input type="text" id="search-input" class="form-control"
+                                placeholder="ค้นหาเลขพัสดุ, ชื่อลูกค้า, เบอร์โทร...">
+                            <select id="filter-status" class="form-control" style="width: auto;">
+                                <option value="ALL">สถานะทั้งหมด</option>
+                                <option value="PENDING">รอเตรียม (Pending)</option>
+                                <option value="SHIPPED">ส่งแล้ว (Shipped)</option>
+                                <option value="DELIVERED">ถึงปลายทาง (Delivered)</option>
+                                <option value="RETURNED">ตีกลับ (Returned)</option>
+                            </select>
+                            <select id="filter-carrier" class="form-control" style="width: auto;">
+                                <option value="ALL">ขนส่งทั้งหมด</option>
+                                <option value="FLASH">Flash</option>
+                                <option value="KERRY">Kerry</option>
+                                <option value="THAI_POST">EMS</option>
+                                <option value="JMT">J&T</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="btn-new-shipment">
+                            <span>+</span> สร้างรายการใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="shipments-table">
+                        <thead>
+                            <tr>
+                                <th>เลขพัสดุ (Tracking)</th>
+                                <th>รหัสออเดอร์</th>
+                                <th>ข้อมูลลูกค้า</th>
+                                <th>ขนาด/น้ำหนัก</th>
+                                <th>สถานะปัจจุบัน</th>
+                                <th>ค่าส่ง</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shipments-list">
+                            <!-- JS Generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Shipment Modal -->
+    <div class="modal-overlay" id="modal-upsert">
+        <!-- ... existing modal content ... -->
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h2 class="modal-title" id="upsert-title" style="font-size: 1.5rem; font-weight: 600;">
+                    สร้างรายการจัดส่งใหม่</h2>
+                <button class="close-btn"
+                    style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="shipment-form">
+                    <input type="hidden" id="edit-shipment-id"> <!-- Hidden ID for Edit Mode -->
+
+                    <div class="form-group" id="order-select-group" style="margin-bottom: 1rem;">
+                        <label class="form-label"
+                            style="display:block; margin-bottom:0.5rem; font-weight:500;">เลือกออเดอร์
+                            (ที่ชำระเงินแล้ว)</label>
+                        <select id="order-select" class="form-control" required>
+                            <!-- Populated with Paid Orders actions -->
+                        </select>
+                    </div>
+
+                    <!-- Row 1: Carrier & Tracking -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block">เลือกขนส่ง</label>
+                            <select id="carrier-select" class="form-control" required>
+                                <option value="">กรุณาเลือก...</option>
+                                <option value="FLASH">Flash Express</option>
+                                <option value="KERRY">Kerry Express</option>
+                                <option value="THAI_POST">ไปรษณีย์ไทย (EMS)</option>
+                                <option value="JMT">J&T Express</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block">เลข Tracking (ถ้ามี)</label>
+                            <input type="text" id="tracking-input" class="form-control"
+                                placeholder="Auto-generate ถ้าว่าง">
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Box Spec -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block">ขนาดกล่อง</label>
+                            <select id="size-input" class="form-control">
+                                <option value="S">S (เล็ก)</option>
+                                <option value="M">M (กลาง)</option>
+                                <option value="L">L (ใหญ่)</option>
+                                <option value="XL">XL (ใหญ่พิเศษ)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block">น้ำหนัก (กก.)</label>
+                            <input type="number" step="0.1" id="weight-input" class="form-control" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block">จำนวน (ชิ้น)</label>
+                            <input type="number" id="qty-input" class="form-control" value="1">
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Value & Cost -->
+                    <div
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; background: #f1f5f9; padding: 10px; border-radius: 8px;">
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block text-sm">มูลค่าพัสดุ (ประกัน)</label>
+                            <input type="number" id="value-input" class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label font-medium mb-1 block text-sm">ค่าขนส่ง (ต้นทุน)</label>
+                            <input type="number" id="cost-input" class="form-control" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label font-medium mb-1 block">หมายเหตุการจัดส่ง</label>
+                        <textarea id="note-input" class="form-control" rows="2"
+                            placeholder="เช่น ระวังแตก, ส่งก่อนเที่ยง"></textarea>
+                    </div>
+
+                    <!-- Auto Booking Result -->
+                    <div id="booking-result" class="hidden p-2 mb-2 bg-green-100 text-green-700 rounded text-sm"
+                        style="background-color: #dcfce7; color: #15803d; padding: 0.5rem; border-radius: 0.375rem; margin-bottom: 0.5rem; display: none;">
+                        <!-- Auto-filled tracking info will go here -->
+                    </div>
+                    <input type="hidden" id="booked-label-url">
+
+                    <div class="flex justify-between" style="border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+                        <button type="button" class="btn btn-secondary close-btn-action">ยกเลิก</button>
+                        <div class="flex gap-2">
+                            <button type="button" id="btn-book-carrier" class="btn btn-warning"
+                                style="background-color: #f59e0b; color: white; border: none;">
+                                🚚 เรียกขนส่ง (Auto Book)
+                            </button>
+                            <button type="submit" class="btn btn-primary">บันทึกรายการ</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Detail Modal -->
+    <div class="modal-overlay" id="modal-tracking">
+        <div class="modal">
+            <div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                <h2 class="modal-title" style="font-size: 1.5rem; font-weight: 600;">รายละเอียดการจัดส่ง</h2>
+                <button class="close-btn"
+                    style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="tracking-info" class="mb-4">
+                    <!-- Tracking Header Info -->
+                </div>
+
+                <div
+                    style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; height: 300px; overflow-y: auto; margin-bottom: 1.5rem;">
+                    <div class="timeline" id="tracking-timeline">
+                        <!-- Timeline items -->
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <label class="form-label"
+                        style="display:block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">เครื่องมือจัดการสถานะ</label>
+                    <div class="flex gap-2 mb-2">
+                        <button class="btn btn-primary btn-sm" id="btn-update-status" style="flex:1;">
+                            อัปเดตสถานะถัดไป >
+                        </button>
+                        <button class="btn btn-danger btn-sm" id="btn-cancel-shipment">
+                            ยกเลิกขนส่ง
+                        </button>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-notify-customer" style="width: 100%;">
+                        🔔 ส่งแจ้งเตือนลูกค้า (SMS/Line)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Scripts in order -->
+    <script src="js/supabase_client.js"></script>
+    <script src="js/mock_data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/carriers.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
